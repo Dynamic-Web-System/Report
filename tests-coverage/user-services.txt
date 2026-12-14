@@ -1,0 +1,21 @@
+Name                                       Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------
+app/__init__.py                                0      0   100%
+app/adapters/__init__.py                       1      0   100%
+app/adapters/keycloak_adapter.py              33     23    30%   14-17, 22-25, 28-55
+app/adapters/rabbitmq_adapter.py              22      1    95%   25
+app/api/__init__.py                            1      0   100%
+app/api/routes.py                             22      4    82%   26, 33-37
+app/domain/__init__.py                         3      0   100%
+app/domain/events.py                           8      0   100%
+app/domain/ports/__init__.py                   4      0   100%
+app/domain/ports/event_publisher_port.py       4      0   100%
+app/domain/ports/user_port.py                  3      0   100%
+app/domain/use_cases/__init__.py               3      0   100%
+app/domain/use_cases/delete_user.py           12      1    92%   18
+app/domain/use_cases/errors.py                 5      0   100%
+app/main.py                                   29      1    97%   79
+app/metrics.py                                24      0   100%
+app/wiring.py                                  8      1    88%   12
+------------------------------------------------------------------------
+TOTAL                                        182     31    83%
