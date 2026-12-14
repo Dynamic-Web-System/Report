@@ -1,0 +1,43 @@
+erDiagram
+	direction TB
+	KEYCLOAK_USER {
+		uuid id PK "Keycloak 'sub'"  
+		text username  ""  
+		text email  ""  
+		text roles  "user, admin"  
+	}
+
+	RESOURCE {
+		bigint id PK ""  
+		text name  ""  
+		text description  ""  
+		timestamptz available_from  ""  
+		timestamptz available_until  ""  
+		uuid owner_id  "Keycloak user"  
+		timestamptz created_at  ""  
+	}
+
+	BOOKING {
+		bigint id PK ""  
+		bigint resource_id  "resource-service"  
+		uuid user_id  "Keycloak user"  
+		tstzrange period  "start and end"  
+		text status  "active | cancelled"  
+		timestamptz created_at  ""  
+	}
+
+	NOTIFICATION {
+		bigint id PK ""  
+		bigint booking_id  "booking-service"  
+		text kind  "booking_borrower | booking_owner"  
+		uuid recipient_id  "Keycloak user"  
+		text status  "pending | sent | failed"  
+		timestamptz created_at  ""  
+		timestamptz updated_at  ""  
+	}
+
+	KEYCLOAK_USER||..o{RESOURCE:"owns (owner_id)"
+	KEYCLOAK_USER||..o{BOOKING:"borrows (user_id)"
+	RESOURCE||..o{BOOKING:"is booked in (resource_id)"
+	BOOKING||..o{NOTIFICATION:"causes (booking_id)"
+	KEYCLOAK_USER||..o{NOTIFICATION:"receives (recipient_id)"

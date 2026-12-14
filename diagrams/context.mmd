@@ -1,0 +1,23 @@
+flowchart TB
+  member["<b>Member</b><br/>[person]<br/>Lends items and books other members' items"]
+  admin["<b>Administrator</b><br/>[person]<br/>Sees and manages all bookings"]
+
+  shareshelf["<b>ShareShelf</b><br/>[software system]<br/>Item lending platform: catalogue, bookings, e-mail notifications"]
+
+  le["<b>Let's Encrypt</b><br/>[external system]<br/>Issues the HTTPS certificate"]
+  github["<b>GitHub</b><br/>[external system]<br/>Code, CI (Actions), images (GHCR), GitOps repository"]
+  mail["<b>Mail server</b><br/>[external system]<br/>Delivers e-mails (Mailpit stands in for it in this deployment)"]
+
+  member -->|"Uses, HTTPS"| shareshelf
+  admin -->|"Uses, HTTPS"| shareshelf
+  shareshelf -->|"Proves domain ownership, ACME HTTP-01"| le
+  shareshelf -->|"Pulls desired state and images"| github
+  shareshelf -->|"Sends booking e-mails, SMTP"| mail
+  mail -.->|"E-mail"| member
+
+  classDef person fill:#08427B,stroke:#052E56,color:#fff
+  classDef system fill:#1168BD,stroke:#0B4884,color:#fff
+  classDef ext fill:#999999,stroke:#6B6B6B,color:#fff
+  class member,admin person
+  class shareshelf system
+  class le,github,mail ext

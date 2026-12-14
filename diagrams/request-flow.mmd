@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor U as Member (browser)
+  participant T as Traefik
+  participant K as Keycloak
+  participant B as booking-service
+  participant R as resource-service
+  participant P as PostgreSQL
+  participant Q as RabbitMQ
+
+  Note over U,T: Plain HTTP is answered with a 301 redirect to HTTPS
+  U->>T: HTTPS: open the site, click Login
+  T->>K: /auth (OpenID Connect authorization code flow)
+  K-->>U: login page, user signs in at Keycloak
+  K-->>U: JWT access token (RS256, signed by the realm key)<br/>claims: sub, iss, aud, exp, realm_access.roles
+
+  U->>T: HTTPS POST /bookings/ with Authorization: Bearer JWT
+  T->>B: POST / (prefix /bookings removed)
+  B->>K: get the realm public keys (JWKS), cached
+  B->>B: check signature, issuer, audience shareshelf-api, expiry
+  alt token missing or invalid
+    B-->>U: 401 Unauthorized
+  else valid token
+    B->>R: GET /{resource_id} (item name, owner, availability)
+    B->>P: INSERT booking (parameterised SQL)
+    alt period overlaps an active booking
+      P-->>B: exclusion constraint violation
+      B-->>U: 409 Conflict
+    else booking stored
+      B->>Q: booking.created
+      B-->>U: 201 Created
+    end
+  end

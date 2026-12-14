@@ -1,0 +1,45 @@
+flowchart LR
+  dev["<b>Developer</b><br/>git push to main"]
+
+  subgraph gh["GitHub · organisation Dynamic-Web-System"]
+    direction TB
+    code["<b>services</b> (monorepo)<br/><b>shareshelf-frontend</b>"]
+    ci["<b>GitHub Actions</b>, one workflow per service<br/>1. ci: ty, ruff, pytest + coverage<br/>2. deploy: docker build, push"]
+    ghcr[("<b>GHCR</b><br/>image tagged with the commit SHA")]
+    gitops["<b>gitops</b><br/>charts/microservice · infra/*<br/>apps/*/values.yaml"]
+  end
+
+  subgraph k8s["k3s cluster"]
+    subgraph nsargo["namespace argocd (shared)"]
+      root["<b>root</b> Application<br/>applied once by hand"]
+      infra["<b>infra Applications</b><br/>postgres, rabbitmq, keycloak,<br/>mailpit, monitoring"]
+      appset["<b>ApplicationSet</b><br/>one Application per apps/*"]
+    end
+    subgraph nsapp["namespace app"]
+      infrapods[("PostgreSQL · RabbitMQ · Keycloak<br/>Mailpit · Prometheus · Grafana")]
+      svcpods["frontend + 4 services<br/>Helm releases"]
+    end
+  end
+
+  dev -->|"push"| code
+  code -->|"triggers on folder change"| ci
+  ci -->|"push image"| ghcr
+  ci -->|"commit image.tag"| gitops
+  gitops -->|"polled every ~3 min"| root
+  root --> infra & appset
+  infra ==>|"sync, prune, self-heal"| infrapods
+  appset ==>|"sync, prune, self-heal"| svcpods
+  ghcr -.->|"image pull, Secret ghcr"| svcpods
+
+  classDef ops fill:#FAEEDA,stroke:#BA7517,color:#412402
+  classDef svc fill:#EEEDFE,stroke:#7F77DD,color:#26215C
+  classDef db fill:#E6F1FB,stroke:#378ADD,color:#042C53
+  classDef entry fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  class code,ci,ghcr,gitops,root,infra,appset ops
+  class svcpods svc
+  class infrapods db
+  class dev entry
+  style gh fill:none,stroke:#BA7517,stroke-width:1.5px,stroke-dasharray:6 4,color:#BA7517
+  style k8s fill:none,stroke:#888780,stroke-width:1.5px,color:#5F5E5A
+  style nsargo fill:none,stroke:#BA7517,stroke-width:1px,stroke-dasharray:4 3,color:#BA7517
+  style nsapp fill:none,stroke:#378ADD,stroke-width:1.5px,stroke-dasharray:6 4,color:#378ADD
